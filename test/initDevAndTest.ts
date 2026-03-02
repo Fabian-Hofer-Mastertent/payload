@@ -31,8 +31,16 @@ export async function initDevAndTest(
   }
 
   if (writeDBAdapter === 'true') {
+    const defaultAdapter: keyof typeof allDatabaseAdapters =
+      testSuiteArg === '_community' ? 'sqlite' : 'mongodb'
+
     const dbAdapter: keyof typeof allDatabaseAdapters =
-      (process.env.PAYLOAD_DATABASE as keyof typeof allDatabaseAdapters) || 'mongodb'
+      (process.env.PAYLOAD_DATABASE as keyof typeof allDatabaseAdapters) || defaultAdapter
+
+    if (dbAdapter.startsWith('sqlite') && !process.env.SQLITE_URL) {
+      process.env.SQLITE_URL = `file:./test/${testSuiteArg}/repro.sqlite`
+    }
+
     generateDatabaseAdapter(dbAdapter)
   }
 

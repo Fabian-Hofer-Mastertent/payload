@@ -21,7 +21,14 @@ let testDir: string
 const writeDBAdapter = process.env.WRITE_DB_ADAPTER !== 'false'
 async function run() {
   if (writeDBAdapter) {
-    generateDatabaseAdapter(process.env.PAYLOAD_DATABASE || 'mongodb')
+    const defaultAdapter = testConfigDir === '_community' ? 'sqlite' : 'mongodb'
+    const dbAdapter = process.env.PAYLOAD_DATABASE || defaultAdapter
+
+    if (dbAdapter.startsWith('sqlite') && !process.env.SQLITE_URL && testConfigDir) {
+      process.env.SQLITE_URL = `file:./test/${testConfigDir}/repro.sqlite`
+    }
+
+    generateDatabaseAdapter(dbAdapter)
     process.env.WRITE_DB_ADAPTER = 'false'
   }
 
